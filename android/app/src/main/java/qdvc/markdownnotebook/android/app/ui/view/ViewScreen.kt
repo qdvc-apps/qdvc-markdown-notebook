@@ -24,12 +24,14 @@ import qdvc.markdownnotebook.android.app.model.FontSizes
 import qdvc.markdownnotebook.android.app.model.OpenNote
 import qdvc.markdownnotebook.android.app.ui.components.rememberSyntaxColors
 import qdvc.markdownnotebook.android.app.util.MarkdownHighlighter
+import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ViewScreen(note: OpenNote?, fontFamily: FontFamily, fontSize: Float) {
     val syntaxColors = rememberSyntaxColors()
     Scaffold(
+        contentWindowInsets = screenContentInsets(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(

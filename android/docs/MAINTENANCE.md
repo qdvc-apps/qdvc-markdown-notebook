@@ -117,7 +117,7 @@ app/src/main/java/qdvc/markdownnotebook/android/app/
 
   ui/
     theme/Theme.kt         builds the Compose ColorScheme from a ThemeSpec
-    components/             BottomBar, MarkdownVisualTransformation, SyntaxColorsProvider
+    components/             BottomBar, Insets, MarkdownVisualTransformation, SyntaxColorsProvider
     browse/BrowseScreen.kt  workspaces, overview, folders, all-notes, search, index-status
     view/ViewScreen.kt      read-only note
     edit/EditScreen.kt      editable note
@@ -369,3 +369,12 @@ same handler that drives its toolbar arrow rather than adding an independent
 - Keep all SAF and file work off the main thread and exception-safe per file.
 - When adding a screen with a toolbar back arrow, route system-back through the
   same handler.
+- Give each inset edge exactly one owner. Screens inside `AppRoot` pass
+  `contentWindowInsets = screenContentInsets()` to their `Scaffold` (sides only):
+  the `TopAppBar` owns the top, the bottom `NavigationBar` owns the bottom, and
+  `AppRoot`'s single `imePadding()` owns the keyboard. Don't add another
+  `imePadding()` or bottom inset inside a screen.
+- The bottom bar hides while the keyboard is up, and the manifest uses
+  `adjustNothing`. Switching back to `adjustResize`, or keeping the bar on screen,
+  brings back a big blank gap above the keyboard in the editor (Cursed Knowledge:
+  "The keyboard leaves a huge gap above it, or covers the input").

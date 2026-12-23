@@ -12,6 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -143,6 +147,7 @@ private fun SystemBars(darkTheme: Boolean) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppRoot(
     vm: AppViewModel,
@@ -205,30 +210,46 @@ private fun AppRoot(
     val browseHasBack = currentTab == Tab.BROWSE && browse.mode != BrowseMode.WORKSPACES
     BackHandler(enabled = browseHasBack) { vm.browseUp() }
 
+    // The keyboard and the bottom bar take turns at the bottom of the screen.
+    // While the keyboard is up the bottom bar is hidden, and the one
+    // imePadding() below lifts the content clear of the keyboard; the manifest
+    // sets adjustNothing so the system doesn't resize the window as well. With
+    // the bar left in place, imePadding() over-lifted the editor by the whole
+    // bar plus its navigation-bar inset, leaving a big blank strip above the
+    // keyboard (Cursed Knowledge: "The keyboard leaves a huge gap above it, or
+    // covers the input").
+    val imeVisible = WindowInsets.isImeVisible
+
     Scaffold(
+        // Exactly one owner per inset edge: each screen's TopAppBar owns the
+        // top, the NavigationBar owns the bottom, so this Scaffold adds none.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            BottomBar(
-                current = currentTab,
-                noteOpen = noteOpen,
-                onSelect = { tab ->
-                    // Re-tapping Browse while already in it returns to the
-                    // workspace list.
-                    if (tab == Tab.BROWSE && currentTab == Tab.BROWSE) {
-                        vm.resetBrowseToWorkspaces()
-                    } else {
-                        vm.selectTab(tab)
-                    }
-                },
-            )
+            if (!imeVisible) {
+                BottomBar(
+                    current = currentTab,
+                    noteOpen = noteOpen,
+                    onSelect = { tab ->
+                        // Re-tapping Browse while already in it returns to the
+                        // workspace list.
+                        if (tab == Tab.BROWSE && currentTab == Tab.BROWSE) {
+                            vm.resetBrowseToWorkspaces()
+                        } else {
+                            vm.selectTab(tab)
+                        }
+                    },
+                )
+            }
         },
     ) { padding ->
-        // Apply only the bottom inset here (nav bar + system nav). Each screen's
-        // own TopAppBar consumes the top status-bar inset, so applying the full
-        // padding would double it.
+        // The bottom padding is the bottom bar's height (its own navigation-bar
+        // inset included), or zero while the keyboard hides the bar. The top is
+        // left to each screen's TopAppBar.
         Box(
             Modifier
                 .fillMaxSize()
                 .padding(bottom = padding.calculateBottomPadding())
+                .imePadding()
         ) {
             when (currentTab) {
                 Tab.BROWSE -> BrowseScreen(

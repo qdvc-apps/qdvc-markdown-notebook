@@ -2,7 +2,6 @@ package qdvc.markdownnotebook.android.app.ui.edit
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -29,6 +28,7 @@ import qdvc.markdownnotebook.android.app.model.FontSizes
 import qdvc.markdownnotebook.android.app.model.OpenNote
 import qdvc.markdownnotebook.android.app.ui.components.MarkdownVisualTransformation
 import qdvc.markdownnotebook.android.app.ui.components.rememberSyntaxColors
+import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +43,7 @@ fun EditScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = screenContentInsets(),
         topBar = {
             TopAppBar(
                 title = {
@@ -87,13 +88,13 @@ fun EditScreen(
             fieldValue.value = fieldValue.value.copy(text = note.draftContent)
         }
 
-        // imePadding shrinks the editor's viewport when the keyboard is up, so
-        // the whole note stays scrollable and reachable above the keyboard.
+        // No imePadding() here: AppRoot applies the only one, so the editor's
+        // viewport already ends at the top of the keyboard and the whole note
+        // stays scrollable above it.
         Box(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .imePadding()
         ) {
             BasicTextField(
                 value = fieldValue.value,

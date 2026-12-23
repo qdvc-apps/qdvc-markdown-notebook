@@ -75,6 +75,7 @@ import qdvc.markdownnotebook.android.app.model.IndexStatus
 import qdvc.markdownnotebook.android.app.model.NoteFile
 import qdvc.markdownnotebook.android.app.model.SearchResult
 import qdvc.markdownnotebook.android.app.model.Workspace
+import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,6 +117,7 @@ fun BrowseScreen(
     }
 
     Scaffold(
+        contentWindowInsets = screenContentInsets(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(

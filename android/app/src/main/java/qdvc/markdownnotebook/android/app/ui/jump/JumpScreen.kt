@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import qdvc.markdownnotebook.android.app.model.OpenNote
+import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,6 +64,7 @@ fun JumpScreen(
     var pendingClose by remember { mutableStateOf<OpenNote?>(null) }
 
     Scaffold(
+        contentWindowInsets = screenContentInsets(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
