@@ -12,7 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -25,6 +24,7 @@ import qdvc.markdownnotebook.android.app.model.OpenNote
 import qdvc.markdownnotebook.android.app.ui.components.rememberSyntaxColors
 import qdvc.markdownnotebook.android.app.util.MarkdownHighlighter
 import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
+import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,10 +42,7 @@ fun ViewScreen(note: OpenNote?, fontFamily: FontFamily, fontSize: Float) {
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
+                colors = LocalBarColors.current.topAppBarColors(),
             )
         },
     ) { padding ->

@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import qdvc.markdownnotebook.android.app.model.ThemeColors
 import qdvc.markdownnotebook.android.app.model.ThemeSpec
+import qdvc.markdownnotebook.android.app.ui.theme.BarColors
 import org.json.JSONObject
 
 /**
@@ -15,9 +16,11 @@ import org.json.JSONObject
  */
 object ThemeRepository {
 
-    // Sensible defaults if the stored selection is missing or invalid.
-    const val DEFAULT_LIGHT_ID = "regular_light"
-    const val DEFAULT_DARK_ID = "regular_dark"
+    // Sensible defaults if the stored selection is missing or invalid: the Amber
+    // themes, which match the launcher icon. Someone who picked a theme in
+    // Settings keeps it.
+    const val DEFAULT_LIGHT_ID = "amber_light"
+    const val DEFAULT_DARK_ID = "amber_dark"
 
     private const val THEMES_DIR = "themes"
 
@@ -86,6 +89,8 @@ object ThemeRepository {
                     secondary = colors.getString("secondary"),
                     onSecondary = colors.getString("onSecondary"),
                     error = colors.getString("error"),
+                    bar = colors.optString("bar").takeIf { it.isNotEmpty() },
+                    onBar = colors.optString("onBar").takeIf { it.isNotEmpty() },
                 ),
             )
         } catch (e: Exception) {
@@ -110,6 +115,42 @@ object ThemeRepository {
             onSurfaceVariant = hex(c.onSurfaceVariant),
             outline = hex(c.outline),
             error = hex(c.error),
+        )
+    }
+
+    /**
+     * The bars' colours. A theme with its own "bar" and "onBar" gets bars in
+     * those colours, with onBar for every icon and label and the bottom bar's
+     * selection pill. Any other theme keeps the original look: surface bars,
+     * primary highlights. [scheme] is the theme's [colorScheme], or Material's
+     * when no theme loaded.
+     */
+    fun barColors(spec: ThemeSpec?, scheme: ColorScheme): BarColors {
+        val bar = spec?.colors?.bar
+        val onBar = spec?.colors?.onBar
+        if (bar != null && onBar != null) {
+            val container = hex(bar)
+            val content = hex(onBar)
+            return BarColors(
+                container = container,
+                content = content,
+                action = content,
+                indicator = content,
+                onIndicator = container,
+                selectedLabel = content,
+                unselected = content,
+                disabled = content.copy(alpha = 0.4f),
+            )
+        }
+        return BarColors(
+            container = scheme.surface,
+            content = scheme.onSurface,
+            action = scheme.primary,
+            indicator = scheme.primary,
+            onIndicator = scheme.onPrimary,
+            selectedLabel = scheme.primary,
+            unselected = scheme.onSurfaceVariant,
+            disabled = scheme.outline,
         )
     }
 

@@ -50,7 +50,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +75,7 @@ import qdvc.markdownnotebook.android.app.model.NoteFile
 import qdvc.markdownnotebook.android.app.model.SearchResult
 import qdvc.markdownnotebook.android.app.model.Workspace
 import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
+import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -151,12 +151,7 @@ fun BrowseScreen(
                         else -> {}
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                    actionIconContentColor = MaterialTheme.colorScheme.primary,
-                ),
+                colors = LocalBarColors.current.topAppBarColors(),
             )
         },
     ) { padding ->

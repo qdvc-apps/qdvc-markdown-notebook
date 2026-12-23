@@ -1,0 +1,20 @@
+{
+  "id": "amber_dark",
+  "name": "Amber Dark Mode",
+  "dark": true,
+  "colors": {
+    "background": "#17110D",
+    "surface": "#211813",
+    "surfaceVariant": "#33241A",
+    "onBackground": "#F3E6DA",
+    "onSurfaceVariant": "#C9AE98",
+    "outline": "#4A3426",
+    "primary": "#FFA552",
+    "onPrimary": "#2A1205",
+    "secondary": "#FFC870",
+    "onSecondary": "#2A1205",
+    "error": "#FF7A6B",
+    "bar": "#B8441E",
+    "onBar": "#FFFFFF"
+  }
+}

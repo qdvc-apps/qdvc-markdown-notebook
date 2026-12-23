@@ -43,7 +43,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +64,7 @@ import qdvc.markdownnotebook.android.app.model.ThemeMode
 import qdvc.markdownnotebook.android.app.model.ThemeSpec
 import qdvc.markdownnotebook.android.app.util.CustomFont
 import qdvc.markdownnotebook.android.app.util.SystemFont
+import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 
 /** Sentinel id meaning "use the app's default (monospace)". */
 const val DEFAULT_FONT_ID = "__default__"
@@ -146,11 +146,7 @@ fun SettingsScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
+                colors = LocalBarColors.current.topAppBarColors(),
             )
         },
     ) { padding ->

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window's colour before Compose draws, and the splash screen's
+         background on Android 12+: Amber Light Mode's background. -->
+    <color name="launch_background">#FFF7EE</color>
+</resources>

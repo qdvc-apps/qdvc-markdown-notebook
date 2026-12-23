@@ -116,7 +116,8 @@ app/src/main/java/qdvc/markdownnotebook/android/app/
     SystemFonts.kt         device font discovery + custom-font slot management
 
   ui/
-    theme/Theme.kt         builds the Compose ColorScheme from a ThemeSpec
+    theme/Theme.kt         builds the Compose ColorScheme from a ThemeSpec; provides LocalBarColors
+    theme/BarColors.kt     the top/bottom/system bar colours, which a theme may set apart from surface
     components/             BottomBar, Insets, MarkdownVisualTransformation, SyntaxColorsProvider
     browse/BrowseScreen.kt  workspaces, overview, folders, all-notes, search, index-status
     view/ViewScreen.kt      read-only note
@@ -279,11 +280,24 @@ with the handful of roles the app uses (`background`, `surface`, `surfaceVariant
 `onBackground`, `onSurfaceVariant`, `outline`, `primary`, `onPrimary`,
 `secondary`, `onSecondary`, `error`), all hex strings.
 
+Two optional colours, `bar` and `onBar`, give the top and bottom bars a colour
+of their own; the Amber themes use them for their orange bars. Without them the
+bars are `surface` with `primary` highlights. Screens read bar colours from
+`LocalBarColors` (`ui/theme/BarColors.kt`, built by
+`ThemeRepository.barColors()`), never straight from `colorScheme.surface`:
+`surface` and `onSurface` also colour the page and its text, so a bold bar
+colour can't live there. Each `TopAppBar` takes
+`LocalBarColors.current.topAppBarColors()`, and the system bars pick dark or
+light icons from the bar colour's luminance rather than from light or dark mode.
+
 **To add a theme:** drop a new JSON file in that folder following the same shape.
 It becomes selectable automatically — light themes appear under Light Mode Style,
 dark ones under Dark Mode Style, keyed off the `dark` flag. No code change is
 needed. The selected theme is persisted by its `id`; the defaults are
-`regular_light` and `regular_dark` (see `ThemeRepository`). Because syntax
+`amber_light` and `amber_dark`, which match the launcher icon (see
+`ThemeRepository`). The window background in `res/values*/colors.xml`
+(`launch_background`) matches the Amber backgrounds, so starting the app doesn't
+flash white. Because syntax
 highlighting reads `MaterialTheme.colorScheme`, a new theme automatically
 restyles Markdown too.
 
@@ -336,6 +350,11 @@ same handler that drives its toolbar arrow rather than adding an independent
 ## Common changes, and where to make them
 
 - **Add a colour theme** — add a JSON file under `assets/themes/`. No code.
+- **Change the launcher icon** — edit the shapes or colours in
+  `design/icon/make_launcher.py` and run it; it rewrites the vector drawables
+  (background, foreground and the monochrome layer for themed icons), the
+  adaptive-icon XML and `design/icon/preview.svg`. Don't edit the generated
+  drawables by hand.
 - **Add a Settings page** — add a value to the `SettingsPage` enum in
   `SettingsScreen.kt`, a title case, a row that navigates to it, and a branch in
   the content `when`. Back is already handled by the shared `goBack`.

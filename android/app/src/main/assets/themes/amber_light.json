@@ -1,0 +1,20 @@
+{
+  "id": "amber_light",
+  "name": "Amber Light Mode",
+  "dark": false,
+  "colors": {
+    "background": "#FFF7EE",
+    "surface": "#FFFDF9",
+    "surfaceVariant": "#FBE6D3",
+    "onBackground": "#2A1A10",
+    "onSurfaceVariant": "#6B5141",
+    "outline": "#EBCDB3",
+    "primary": "#C2410C",
+    "onPrimary": "#FFFFFF",
+    "secondary": "#9A5B00",
+    "onSecondary": "#FFFFFF",
+    "error": "#C62828",
+    "bar": "#F28A30",
+    "onBar": "#2A1205"
+  }
+}

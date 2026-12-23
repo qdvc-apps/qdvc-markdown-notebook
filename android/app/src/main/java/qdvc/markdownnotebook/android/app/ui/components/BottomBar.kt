@@ -6,7 +6,6 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -15,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import qdvc.markdownnotebook.android.app.model.Tab
+import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 
 @Composable
 fun BottomBar(
@@ -23,7 +23,7 @@ fun BottomBar(
     onSelect: (Tab) -> Unit,
 ) {
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = LocalBarColors.current.container,
         tonalElevation = 0.dp,
     ) {
         item(Tab.BROWSE, "Browse", Icons.Filled.FolderOpen, current, true, onSelect)
@@ -42,6 +42,7 @@ private fun androidx.compose.foundation.layout.RowScope.item(
     enabled: Boolean,
     onSelect: (Tab) -> Unit,
 ) {
+    val bar = LocalBarColors.current
     NavigationBarItem(
         selected = current == tab,
         enabled = enabled,
@@ -49,13 +50,13 @@ private fun androidx.compose.foundation.layout.RowScope.item(
         icon = { Icon(icon, contentDescription = label) },
         label = { Text(label) },
         colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-            selectedTextColor = MaterialTheme.colorScheme.primary,
-            indicatorColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            disabledIconColor = MaterialTheme.colorScheme.outline,
-            disabledTextColor = MaterialTheme.colorScheme.outline,
+            selectedIconColor = bar.onIndicator,
+            selectedTextColor = bar.selectedLabel,
+            indicatorColor = bar.indicator,
+            unselectedIconColor = bar.unselected,
+            unselectedTextColor = bar.unselected,
+            disabledIconColor = bar.disabled,
+            disabledTextColor = bar.disabled,
         ),
     )
 }

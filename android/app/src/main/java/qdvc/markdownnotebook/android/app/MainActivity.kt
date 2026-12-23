@@ -10,7 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -32,7 +30,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.collectAsState
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.documentfile.provider.DocumentFile
-import qdvc.markdownnotebook.android.app.model.ThemeMode
 import qdvc.markdownnotebook.android.app.model.FontVariant
 import qdvc.markdownnotebook.android.app.model.Tab
 import qdvc.markdownnotebook.android.app.ui.browse.BrowseScreen
@@ -40,6 +37,7 @@ import qdvc.markdownnotebook.android.app.ui.components.BottomBar
 import qdvc.markdownnotebook.android.app.ui.edit.EditScreen
 import qdvc.markdownnotebook.android.app.ui.jump.JumpScreen
 import qdvc.markdownnotebook.android.app.ui.settings.SettingsScreen
+import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 import qdvc.markdownnotebook.android.app.ui.theme.MarkdownNotesTheme
 import qdvc.markdownnotebook.android.app.ui.view.ViewScreen
 
@@ -93,20 +91,12 @@ class MainActivity : ComponentActivity() {
             val lightTheme by vm.lightTheme.collectAsState()
             val darkThemeSpec by vm.darkTheme.collectAsState()
 
-            // Resolve whether the app is currently showing a dark theme so the
-            // status-bar / nav-bar icons get the right contrast.
-            val darkTheme = when (themeMode) {
-                ThemeMode.AUTOMATIC -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
-
             MarkdownNotesTheme(
                 themeMode = themeMode,
                 lightTheme = lightTheme,
                 darkTheme = darkThemeSpec,
             ) {
-                SystemBars(darkTheme = darkTheme)
+                SystemBars()
                 AppRoot(
                     vm = vm,
                     onPickFolder = { openFolder.launch(null) },
@@ -124,25 +114,29 @@ class MainActivity : ComponentActivity() {
 /**
  * Themes the system bars. The status bar is coloured to match the app's top
  * app bars, and the navigation bar (back / home / menu) is coloured to match
- * the app's bottom navigation bar — both use the surface colour, so the system
- * bars blend into the app's own bars. Icon contrast follows the light/dark
- * theme so the bars never render as plain black.
+ * the app's bottom navigation bar — both use the bar colour, so the system
+ * bars blend into the app's own bars. Icons are dark or light to suit that
+ * colour rather than to light or dark mode (Amber's bright orange light-mode
+ * bar takes dark icons, its deep orange dark-mode bar light ones), so the bars
+ * never render as plain black.
  */
 @Composable
-private fun SystemBars(darkTheme: Boolean) {
+private fun SystemBars() {
     val view = LocalView.current
-    // Top app bars use `surface`; the bottom NavigationBar also uses `surface`
-    // (set explicitly in BottomBar), so a single surface colour matches both.
-    val barColor = MaterialTheme.colorScheme.surface.toArgb()
+    // The top app bars and the bottom NavigationBar all use the bar colour, so
+    // a single colour matches both.
+    val bars = LocalBarColors.current
+    val barColor = bars.container.toArgb()
+    val darkIcons = bars.wantsDarkSystemIcons
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as android.app.Activity).window
             window.statusBarColor = barColor
             window.navigationBarColor = barColor
             val controller = WindowInsetsControllerCompat(window, view)
-            // Light (dark = false) theme -> dark icons; dark theme -> light icons.
-            controller.isAppearanceLightStatusBars = !darkTheme
-            controller.isAppearanceLightNavigationBars = !darkTheme
+            // "Light appearance" means dark icons, for a light bar.
+            controller.isAppearanceLightStatusBars = darkIcons
+            controller.isAppearanceLightNavigationBars = darkIcons
         }
     }
 }
