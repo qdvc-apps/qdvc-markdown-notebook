@@ -118,7 +118,7 @@ app/src/main/java/qdvc/markdownnotebook/android/app/
   ui/
     theme/Theme.kt         builds the Compose ColorScheme from a ThemeSpec; provides LocalBarColors
     theme/BarColors.kt     the top/bottom/system bar colours, in one place
-    components/             BottomBar, Insets, MarkdownVisualTransformation, SyntaxColorsProvider
+    components/             BottomBar, Haptics, Insets, MarkdownVisualTransformation, SyntaxColorsProvider
     browse/BrowseScreen.kt  workspaces, overview, folders, all-notes, search, index-status
     view/ViewScreen.kt      read-only note
     edit/EditScreen.kt      editable note
@@ -324,6 +324,36 @@ line-height ratio) with a one-tap reset to default.
 
 ---
 
+## Haptic feedback
+
+The app follows the QDVC Android app specification's haptics rules (A9 and
+B14), as `qdvc-checklists-android` does. Every vibration goes through
+`ui/components/Haptics.kt`, obtained with `rememberHaptics()`, which calls
+`View.performHapticFeedback` (never `Vibrator`, and never with
+`FLAG_IGNORE_GLOBAL_SETTING`). So the phone's own touch-feedback setting always
+wins, and the manifest needs no `VIBRATE` permission; it asks for none.
+
+Feedback marks a change, not a touch. The sensations and where they're used:
+
+| Sensation | Used for |
+| --- | --- |
+| `tap` | switching tab; opening a workspace, page, folder, note or search result; back arrows; buttons such as Save, Search, Regenerate, New note, font size and Reset; choosing a different theme, mode or font; opening a dialog; Done in Rearrange; the up/down move buttons |
+| `step` | a Jump row's swipe crossing between hidden and revealed Close, once per crossing |
+| `confirm` | committing a dialog (Create, Remove); entering Rearrange; closing a saved note from Jump |
+| `reject` | "Close anyway", which discards unsaved edits; clearing a custom font |
+| *(silent)* | disabled tabs and buttons; re-tapping the current tab or the option already chosen; the More menu; typing; scrolling; dialog Cancel; system back |
+
+Calls sit at the interaction site, in the click handler (BrowseScreen and
+SettingsScreen wrap the callbacks they hand to their rows), never in the
+ViewModel: the same ViewModel call can be reached in other ways, and only a
+real tap should buzz. There's no drag gesture, so the spec's `pickUp` and
+`drop` aren't defined; add them from the spec if one arrives.
+
+To check by hand: with the phone's touch feedback on, each event above gives
+its sensation and the silent ones give none; with it off, nothing vibrates.
+
+---
+
 ## Navigation and back-button behaviour
 
 There are four bottom tabs (`Tab` enum): Browse, View, Edit, Jump. View and Edit
@@ -348,6 +378,8 @@ same handler that drives its toolbar arrow rather than adding an independent
 ## Common changes, and where to make them
 
 - **Add a colour theme** — add a JSON file under `assets/themes/`. No code.
+- **Rename the app** — the launcher label is `app_name` in
+  `res/values/strings.xml` (currently "MDNB").
 - **Change the launcher icon** — edit the shapes or colours in
   `design/icon/make_launcher.py` and run it; it rewrites the vector drawables
   (background, foreground and the monochrome layer for themed icons), the
@@ -386,6 +418,11 @@ same handler that drives its toolbar arrow rather than adding an independent
 - Keep all SAF and file work off the main thread and exception-safe per file.
 - When adding a screen with a toolbar back arrow, route system-back through the
   same handler.
+- New controls that change the screen or commit something call `Haptics` in
+  their click handler (see "Haptic feedback"). Use `VIRTUAL_KEY` (`tap`) for
+  taps, never `CONTEXT_CLICK`, which is too faint on many phones. Constants
+  from API 30 (`CONFIRM`, `REJECT`, `GESTURE_START`, `GESTURE_END`) need a
+  version check with a fallback: the compiler won't flag them.
 - Give each inset edge exactly one owner. Screens inside `AppRoot` pass
   `contentWindowInsets = screenContentInsets()` to their `Scaffold` (sides only):
   the `TopAppBar` owns the top, the bottom `NavigationBar` owns the bottom, and

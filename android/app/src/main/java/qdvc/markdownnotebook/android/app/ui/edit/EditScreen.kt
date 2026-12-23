@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import qdvc.markdownnotebook.android.app.model.FontSizes
 import qdvc.markdownnotebook.android.app.model.OpenNote
 import qdvc.markdownnotebook.android.app.ui.components.MarkdownVisualTransformation
+import qdvc.markdownnotebook.android.app.ui.components.rememberHaptics
 import qdvc.markdownnotebook.android.app.ui.components.rememberSyntaxColors
 import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
 import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
@@ -40,6 +41,7 @@ fun EditScreen(
     onSave: () -> Unit,
 ) {
     val syntaxColors = rememberSyntaxColors()
+    val haptics = rememberHaptics()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -56,7 +58,7 @@ fun EditScreen(
                 actions = {
                     // Save shown only when there are unsaved changes.
                     if (note != null && note.hasUnsavedChanges) {
-                        IconButton(onClick = onSave) {
+                        IconButton(onClick = { haptics.tap(); onSave() }) {
                             Icon(Icons.Filled.Save, contentDescription = "Save note")
                         }
                     }

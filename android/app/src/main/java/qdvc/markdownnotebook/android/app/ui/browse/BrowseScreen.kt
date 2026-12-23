@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -62,8 +62,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import qdvc.markdownnotebook.android.app.BrowseMode
@@ -74,6 +74,7 @@ import qdvc.markdownnotebook.android.app.model.IndexStatus
 import qdvc.markdownnotebook.android.app.model.NoteFile
 import qdvc.markdownnotebook.android.app.model.SearchResult
 import qdvc.markdownnotebook.android.app.model.Workspace
+import qdvc.markdownnotebook.android.app.ui.components.rememberHaptics
 import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
 import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 
@@ -102,6 +103,11 @@ fun BrowseScreen(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var showNewNote by remember { mutableStateOf(false) }
+    // Haptics are added here, where each callback is handed to the row, button
+    // or dialog that calls it straight from a click: a tap for anything that
+    // navigates or opens a dialog, confirm for a dialog's commit. The More menu
+    // and Cancel stay silent (see Haptics).
+    val haptics = rememberHaptics()
     var workspaceToRemove by remember { mutableStateOf<Workspace?>(null) }
 
     val inFolder = browse.mode == BrowseMode.FOLDERS
@@ -124,7 +130,7 @@ fun BrowseScreen(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     if (showBack) {
-                        IconButton(onClick = onBrowseUp) {
+                        IconButton(onClick = { haptics.tap(); onBrowseUp() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     }
@@ -132,7 +138,7 @@ fun BrowseScreen(
                 actions = {
                     when (browse.mode) {
                         BrowseMode.FOLDERS -> {
-                            IconButton(onClick = { showNewNote = true }) {
+                            IconButton(onClick = { haptics.tap(); showNewNote = true }) {
                                 Icon(Icons.Filled.NoteAdd, contentDescription = "New note")
                             }
                         }
@@ -144,7 +150,7 @@ fun BrowseScreen(
                                 DropdownMenuItem(
                                     text = { Text("Settings") },
                                     leadingIcon = { Icon(Icons.Filled.Settings, null) },
-                                    onClick = { menuOpen = false; onOpenSettings() },
+                                    onClick = { menuOpen = false; haptics.tap(); onOpenSettings() },
                                 )
                             }
                         }
@@ -187,35 +193,35 @@ fun BrowseScreen(
             when (browse.mode) {
                 BrowseMode.WORKSPACES -> WorkspaceList(
                     workspaces = workspaces,
-                    onAdd = onAddWorkspace,
-                    onOpen = onOpenWorkspace,
-                    onRequestRemove = { workspaceToRemove = it },
+                    onAdd = { haptics.tap(); onAddWorkspace() },
+                    onOpen = { haptics.tap(); onOpenWorkspace(it) },
+                    onRequestRemove = { haptics.tap(); workspaceToRemove = it },
                 )
                 BrowseMode.OVERVIEW -> WorkspaceOverview(
                     workspace = browse.workspace,
-                    onBrowseFiles = onOpenFolders,
-                    onAllNotes = onOpenAllNotes,
-                    onSearch = onOpenSearch,
-                    onIndexStatus = onOpenIndexStatus,
+                    onBrowseFiles = { haptics.tap(); onOpenFolders() },
+                    onAllNotes = { haptics.tap(); onOpenAllNotes() },
+                    onSearch = { haptics.tap(); onOpenSearch() },
+                    onIndexStatus = { haptics.tap(); onOpenIndexStatus() },
                 )
                 BrowseMode.FOLDERS -> FolderView(
                     browse = browse,
-                    onOpenSubFolder = onOpenSubFolder,
-                    onOpenNote = onOpenNote,
+                    onOpenSubFolder = { haptics.tap(); onOpenSubFolder(it) },
+                    onOpenNote = { haptics.tap(); onOpenNote(it) },
                 )
                 BrowseMode.ALL_NOTES -> AllNotesView(
                     browse = browse,
-                    onOpenNoteFile = onOpenNoteFile,
+                    onOpenNoteFile = { haptics.tap(); onOpenNoteFile(it) },
                 )
                 BrowseMode.SEARCH -> SearchView(
                     browse = browse,
                     onQueryChange = onSearchQueryChange,
-                    onRunSearch = onRunSearch,
-                    onOpenNoteFile = onOpenNoteFile,
+                    onRunSearch = { haptics.tap(); onRunSearch() },
+                    onOpenNoteFile = { haptics.tap(); onOpenNoteFile(it) },
                 )
                 BrowseMode.INDEX_STATUS -> IndexStatusView(
                     status = indexStatus,
-                    onRegenerate = onRegenerateIndex,
+                    onRegenerate = { haptics.tap(); onRegenerateIndex() },
                 )
             }
         }
@@ -224,7 +230,8 @@ fun BrowseScreen(
     if (showNewNote) {
         NewNoteDialog(
             onDismiss = { showNewNote = false },
-            onConfirm = { name -> onCreateNote(name) { showNewNote = false } },
+            // Only called once the name isn't blank, so a refused Create is silent.
+            onConfirm = { name -> haptics.confirm(); onCreateNote(name) { showNewNote = false } },
         )
     }
 
@@ -235,6 +242,7 @@ fun BrowseScreen(
             text = { Text("Remove \"${ws.name}\" from the list? The folder and its notes are not deleted.") },
             confirmButton = {
                 TextButton(onClick = {
+                    haptics.confirm()
                     onRemoveWorkspace(ws.treeUri)
                     workspaceToRemove = null
                 }) { Text("Remove", color = MaterialTheme.colorScheme.error) }

@@ -1,6 +1,6 @@
-# Markdown Notes
+# MDNB (QDVC Markdown Notebook for Android)
 
-A native Android app for opening folders of Markdown notes and viewing or
+MDNB is a native Android app for opening folders of Markdown notes and viewing or
 editing them, built with Kotlin and Jetpack Compose (Material 3).
 
 Your notes stay where they are. You point the app at real folders on your
@@ -16,6 +16,9 @@ away in the app.
 - **View & Edit** — read-only and editable views of a note, each with its own
   font and text size. Markdown is syntax-highlighted, never resized.
 - **Jump** — quickly switch between all your open notes.
+- **Haptic feedback** — short vibrations confirm taps that change the screen,
+  with a firmer one when you commit or discard something. They follow your
+  phone's own touch-feedback setting, and the app asks for no permissions.
 - **Themes & fonts** — light/dark colour themes: Amber by default, with
   amber accents to match the app icon, plus Regular, Everforest, Rose Pine and an
   OLED pure-black. Also device fonts and custom font files.

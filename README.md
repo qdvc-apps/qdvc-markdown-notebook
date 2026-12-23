@@ -9,7 +9,7 @@ Part of the [QDVC suite](https://github.com/qdvc-apps).
 | Folder | What's in it |
 | --- | --- |
 | [`gtk4/`](gtk4/) | The Linux desktop app: Python and PyGObject, with a GTK 3 front-end (MATE / GNOME 2-era look, the default) and a GTK 4 / libadwaita front-end (modern GNOME), sharing one GTK-free core. Also holds a sample workspace of notes for trying either app. |
-| [`android/`](android/) | The Android app: Kotlin, Jetpack Compose and Material 3, using the Storage Access Framework to reach your folders. |
+| [`android/`](android/) | The Android app, labelled **MDNB** on the phone: Kotlin, Jetpack Compose and Material 3, using the Storage Access Framework to reach your folders. |
 | [`ai-assistance-logs/`](ai-assistance-logs/) | Transcripts of the AI-assisted sessions behind the code (see [AI assistance](#ai-assistance) below). |
 
 The two apps share no code: they are independent implementations of the same idea, kept in one repository so that features, docs and history live side by side. Each folder is a self-contained project with its own README, maintenance guide and `.gitignore`.

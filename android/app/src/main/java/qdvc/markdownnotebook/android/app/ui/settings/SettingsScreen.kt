@@ -28,10 +28,10 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.FontDownload
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,9 +62,10 @@ import qdvc.markdownnotebook.android.app.model.FontSizes
 import qdvc.markdownnotebook.android.app.model.FontVariant
 import qdvc.markdownnotebook.android.app.model.ThemeMode
 import qdvc.markdownnotebook.android.app.model.ThemeSpec
+import qdvc.markdownnotebook.android.app.ui.components.rememberHaptics
+import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 import qdvc.markdownnotebook.android.app.util.CustomFont
 import qdvc.markdownnotebook.android.app.util.SystemFont
-import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 
 /** Sentinel id meaning "use the app's default (monospace)". */
 const val DEFAULT_FONT_ID = "__default__"
@@ -105,6 +106,12 @@ fun SettingsScreen(
     onClose: () -> Unit,
 ) {
     var page by remember { mutableStateOf(SettingsPage.ROOT) }
+    // A tap for opening a page, changing a value or picking a font file, reject
+    // for clearing a custom font. Choosing the option that's already selected
+    // changes nothing, so it stays silent; so does system back (see Haptics).
+    val haptics = rememberHaptics()
+    val openPage: (SettingsPage) -> Unit = { haptics.tap(); page = it }
+    val changed: (Boolean) -> Unit = { isNew -> if (isNew) haptics.tap() }
 
     // The single back action, shared by the toolbar button and the Android
     // system back button so they always behave identically: step up one
@@ -142,7 +149,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = {
-                    IconButton(onClick = { goBack() }) {
+                    IconButton(onClick = { haptics.tap(); goBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -183,45 +190,45 @@ fun SettingsScreen(
                             icon = { Icon(Icons.Filled.DarkMode, null, tint = MaterialTheme.colorScheme.primary) },
                             title = "Appearance",
                             subtitle = themeMode.label,
-                            onClick = { page = SettingsPage.APPEARANCE },
+                            onClick = { openPage(SettingsPage.APPEARANCE) },
                         )
                         NavRow(
                             icon = { Icon(Icons.Filled.LightMode, null, tint = MaterialTheme.colorScheme.primary) },
                             title = "Light Mode Style",
                             subtitle = lightThemes.firstOrNull { it.id == lightThemeId }?.name ?: lightThemeId,
-                            onClick = { page = SettingsPage.LIGHT_STYLE },
+                            onClick = { openPage(SettingsPage.LIGHT_STYLE) },
                         )
                         NavRow(
                             icon = { Icon(Icons.Filled.Contrast, null, tint = MaterialTheme.colorScheme.primary) },
                             title = "Dark Mode Style",
                             subtitle = darkThemes.firstOrNull { it.id == darkThemeId }?.name ?: darkThemeId,
-                            onClick = { page = SettingsPage.DARK_STYLE },
+                            onClick = { openPage(SettingsPage.DARK_STYLE) },
                         )
                         SectionHeader("Fonts")
                         NavRow(
                             icon = { Icon(Icons.Filled.Visibility, null, tint = MaterialTheme.colorScheme.primary) },
                             title = "View Font",
                             subtitle = fontDisplayName(viewFontId, systemFonts),
-                            onClick = { page = SettingsPage.VIEW_FONT },
+                            onClick = { openPage(SettingsPage.VIEW_FONT) },
                         )
                         NavRow(
                             icon = { Icon(Icons.Filled.Edit, null, tint = MaterialTheme.colorScheme.primary) },
                             title = "Edit Font",
                             subtitle = fontDisplayName(editFontId, systemFonts),
-                            onClick = { page = SettingsPage.EDIT_FONT },
+                            onClick = { openPage(SettingsPage.EDIT_FONT) },
                         )
                         SectionHeader("Font size")
                         FontSizeRow(
                             title = "View Font Size",
                             sizeSp = viewFontSize,
-                            onSet = { onFontSize(true, it) },
-                            onReset = { onFontSize(true, null) },
+                            onSet = { haptics.tap(); onFontSize(true, it) },
+                            onReset = { haptics.tap(); onFontSize(true, null) },
                         )
                         FontSizeRow(
                             title = "Edit Font Size",
                             sizeSp = editFontSize,
-                            onSet = { onFontSize(false, it) },
-                            onReset = { onFontSize(false, null) },
+                            onSet = { haptics.tap(); onFontSize(false, it) },
+                            onReset = { haptics.tap(); onFontSize(false, null) },
                         )
                     }
 
@@ -231,7 +238,7 @@ fun SettingsScreen(
                             ChoiceRow(
                                 label = mode.label,
                                 selected = mode == themeMode,
-                                onClick = { onThemeMode(mode) },
+                                onClick = { changed(mode != themeMode); onThemeMode(mode) },
                             )
                         }
                     }
@@ -242,7 +249,7 @@ fun SettingsScreen(
                             ChoiceRow(
                                 label = theme.name,
                                 selected = theme.id == lightThemeId,
-                                onClick = { onLightThemeId(theme.id) },
+                                onClick = { changed(theme.id != lightThemeId); onLightThemeId(theme.id) },
                             )
                         }
                     }
@@ -253,7 +260,7 @@ fun SettingsScreen(
                             ChoiceRow(
                                 label = theme.name,
                                 selected = theme.id == darkThemeId,
-                                onClick = { onDarkThemeId(theme.id) },
+                                onClick = { changed(theme.id != darkThemeId); onDarkThemeId(theme.id) },
                             )
                         }
                     }
@@ -265,10 +272,10 @@ fun SettingsScreen(
                             selectedId = viewFontId,
                             customSet = viewCustomSet,
                             customFont = viewCustomFont,
-                            onSelect = onViewFontId,
+                            onSelect = { changed(it != viewFontId); onViewFontId(it) },
                             onOpenCustom = {
                                 onSelectCustom(true)
-                                page = SettingsPage.VIEW_CUSTOM
+                                openPage(SettingsPage.VIEW_CUSTOM)
                             },
                         )
                     }
@@ -280,10 +287,10 @@ fun SettingsScreen(
                             selectedId = editFontId,
                             customSet = editCustomSet,
                             customFont = editCustomFont,
-                            onSelect = onEditFontId,
+                            onSelect = { changed(it != editFontId); onEditFontId(it) },
                             onOpenCustom = {
                                 onSelectCustom(false)
-                                page = SettingsPage.EDIT_CUSTOM
+                                openPage(SettingsPage.EDIT_CUSTOM)
                             },
                         )
                     }
@@ -292,8 +299,8 @@ fun SettingsScreen(
                         CustomFontVariants(
                             set = viewCustomSet,
                             customFont = viewCustomFont,
-                            onPick = { onPickCustomVariant(true, it) },
-                            onClear = { onClearCustomVariant(true, it) },
+                            onPick = { haptics.tap(); onPickCustomVariant(true, it) },
+                            onClear = { haptics.reject(); onClearCustomVariant(true, it) },
                         )
                     }
 
@@ -301,8 +308,8 @@ fun SettingsScreen(
                         CustomFontVariants(
                             set = editCustomSet,
                             customFont = editCustomFont,
-                            onPick = { onPickCustomVariant(false, it) },
-                            onClear = { onClearCustomVariant(false, it) },
+                            onPick = { haptics.tap(); onPickCustomVariant(false, it) },
+                            onClear = { haptics.reject(); onClearCustomVariant(false, it) },
                         )
                     }
                 }

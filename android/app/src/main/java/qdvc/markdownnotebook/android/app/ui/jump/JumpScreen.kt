@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import qdvc.markdownnotebook.android.app.model.OpenNote
+import qdvc.markdownnotebook.android.app.ui.components.rememberHaptics
 import qdvc.markdownnotebook.android.app.ui.components.screenContentInsets
 import qdvc.markdownnotebook.android.app.ui.theme.LocalBarColors
 
@@ -62,6 +63,7 @@ fun JumpScreen(
 ) {
     var reordering by remember { mutableStateOf(false) }
     var pendingClose by remember { mutableStateOf<OpenNote?>(null) }
+    val haptics = rememberHaptics()
 
     Scaffold(
         contentWindowInsets = screenContentInsets(),
@@ -70,7 +72,11 @@ fun JumpScreen(
             TopAppBar(
                 title = { Text("Open notes") },
                 actions = {
-                    IconButton(onClick = { reordering = !reordering }) {
+                    IconButton(onClick = {
+                        // Entering a mode is a confirm; leaving it, a tap.
+                        if (reordering) haptics.tap() else haptics.confirm()
+                        reordering = !reordering
+                    }) {
                         Icon(
                             if (reordering) Icons.Filled.Check else Icons.Filled.SwapVert,
                             contentDescription = if (reordering) "Done reordering" else "Rearrange notes",
@@ -106,13 +112,26 @@ fun JumpScreen(
                     reordering = reordering,
                     canMoveUp = index > 0,
                     canMoveDown = index < notes.lastIndex,
-                    onSelect = { if (!reordering) onSelect(note.documentUri) },
-                    onRequestClose = {
-                        if (note.hasUnsavedChanges) pendingClose = note
-                        else onCloseConfirmed(note.documentUri)
+                    onSelect = {
+                        if (!reordering) {
+                            haptics.tap()
+                            onSelect(note.documentUri)
+                        }
                     },
-                    onMoveUp = { onMove(index, index - 1) },
-                    onMoveDown = { onMove(index, index + 1) },
+                    onRequestClose = {
+                        // With unsaved edits Close opens a dialog (a tap), and the
+                        // dialog's "Close anyway" discards them (reject). Otherwise
+                        // the note closes at once (confirm).
+                        if (note.hasUnsavedChanges) {
+                            haptics.tap()
+                            pendingClose = note
+                        } else {
+                            haptics.confirm()
+                            onCloseConfirmed(note.documentUri)
+                        }
+                    },
+                    onMoveUp = { haptics.tap(); onMove(index, index - 1) },
+                    onMoveDown = { haptics.tap(); onMove(index, index + 1) },
                 )
             }
         }
@@ -127,6 +146,7 @@ fun JumpScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
+                    haptics.reject()
                     onCloseConfirmed(note.documentUri)
                     pendingClose = null
                 }) {
@@ -155,6 +175,7 @@ private fun JumpRow(
     val revealWidthDp = 96.dp
     val revealWidthPx = with(LocalDensity.current) { revealWidthDp.toPx() }
     var revealed by remember(note.documentUri) { mutableStateOf(false) }
+    val haptics = rememberHaptics()
     val offset by animateFloatAsState(
         targetValue = if (revealed && !reordering) -revealWidthPx else 0f,
         label = "swipeOffset",
@@ -208,14 +229,27 @@ private fun JumpRow(
                     if (!reordering) Modifier.pointerInput(note.documentUri) {
                         detectHorizontalDragGestures(
                             onHorizontalDrag = { _, dragAmount ->
-                                if (dragAmount < -8f) revealed = true
-                                else if (dragAmount > 8f) revealed = false
+                                // A faint step only when the row actually flips
+                                // between hidden and revealed, so a long swipe
+                                // doesn't buzz on every movement.
+                                if (dragAmount < -8f && !revealed) {
+                                    revealed = true
+                                    haptics.step()
+                                } else if (dragAmount > 8f && revealed) {
+                                    revealed = false
+                                    haptics.step()
+                                }
                             },
                         )
                     } else Modifier
                 )
                 .clickable(enabled = !reordering) {
-                    if (revealed) revealed = false else onSelect()
+                    if (revealed) {
+                        haptics.tap()
+                        revealed = false
+                    } else {
+                        onSelect()
+                    }
                 }
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,

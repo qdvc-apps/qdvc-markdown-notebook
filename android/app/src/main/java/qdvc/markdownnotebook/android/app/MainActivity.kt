@@ -13,13 +13,14 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,13 +28,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.runtime.collectAsState
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.documentfile.provider.DocumentFile
 import qdvc.markdownnotebook.android.app.model.FontVariant
 import qdvc.markdownnotebook.android.app.model.Tab
 import qdvc.markdownnotebook.android.app.ui.browse.BrowseScreen
 import qdvc.markdownnotebook.android.app.ui.components.BottomBar
+import qdvc.markdownnotebook.android.app.ui.components.rememberHaptics
 import qdvc.markdownnotebook.android.app.ui.edit.EditScreen
 import qdvc.markdownnotebook.android.app.ui.jump.JumpScreen
 import qdvc.markdownnotebook.android.app.ui.settings.SettingsScreen
@@ -160,6 +161,7 @@ private fun AppRoot(
     val editCustomFont by vm.editCustomFont.collectAsState()
 
     var showSettings by remember { mutableStateOf(false) }
+    val haptics = rememberHaptics()
 
     val currentNote = openNotes.firstOrNull { it.documentUri == currentNoteUri }
     val noteOpen = currentNoteUri != null
@@ -222,11 +224,17 @@ private fun AppRoot(
                     current = currentTab,
                     noteOpen = noteOpen,
                     onSelect = { tab ->
-                        // Re-tapping Browse while already in it returns to the
-                        // workspace list.
+                        // A tap only when the screen changes: switching tab, or
+                        // re-tapping Browse while it can step back. Re-tapping
+                        // the current tab otherwise does nothing, so it stays
+                        // silent, as does a disabled tab (never called).
                         if (tab == Tab.BROWSE && currentTab == Tab.BROWSE) {
+                            // Re-tapping Browse while already in it returns to
+                            // the workspace list.
+                            if (browseHasBack) haptics.tap()
                             vm.resetBrowseToWorkspaces()
                         } else {
+                            if (tab != currentTab) haptics.tap()
                             vm.selectTab(tab)
                         }
                     },
@@ -286,6 +294,7 @@ private fun AppRoot(
                     notes = openNotes,
                     currentUri = currentNoteUri,
                     onSelect = { uri ->
+                        // JumpScreen taps for this itself.
                         vm.setCurrentNote(uri)
                         vm.selectTab(Tab.VIEW)
                     },
