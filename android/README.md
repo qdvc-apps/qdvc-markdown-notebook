@@ -40,3 +40,7 @@ The debug APK lands in `app/build/outputs/apk/debug/`.
 Maintaining or extending the code? See [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md)
 for the architecture, the design decisions behind the trickier parts, and where
 to make common changes.
+
+This app lives in the `android/` folder of the QDVC Markdown Notebook
+repository, next to the Linux desktop app in [`../gtk4/`](../gtk4/). The AI
+assistance logs behind it are in [`../ai-assistance-logs/`](../ai-assistance-logs/).

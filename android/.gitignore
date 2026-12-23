@@ -2,3 +2,9 @@
 .idea
 app/build
 local.properties
+/build
+.kotlin/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/

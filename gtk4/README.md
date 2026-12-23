@@ -17,7 +17,7 @@ It points at a folder of `.md` files and gives you:
 
 Plus a menu bar, toolbar (New / Save / Refresh / Slugify / Card view / Read-only / Preview / Outline), and a status bar.
 
-- Vibe-coding details in [vibe-coding/](vibe-coding/)
+- AI assistance logs in [../ai-assistance-logs/](../ai-assistance-logs/); the Android app is in [../android/](../android/)
 - See [docs/MAINTENANCE.md](docs/MAINTENANCE.md) for architecture and maintainer notes.
 
 ## Usage
@@ -55,7 +55,7 @@ sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-yaml
 
 ## Install (application menu entry, Dock)
 
-From the repository root:
+From this `gtk4/` folder:
 
 ```bash
 scripts/build-app.sh --install   # check, test and install for your user

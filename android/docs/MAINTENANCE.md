@@ -6,7 +6,7 @@ were made, and where to make the most common kinds of change. Read it before
 touching the data layer or the Markdown rendering, since both contain decisions
 that look wrong until you know the constraint behind them.
 
-The user-facing overview lives in the root `README.md`; this file is the
+The user-facing overview lives in `android/README.md`; this file is the
 technical companion to it.
 
 ---

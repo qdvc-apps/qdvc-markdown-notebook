@@ -1,0 +1,17 @@
+# Repository-wide ignores. Each app keeps its own toolchain-specific rules in
+# gtk4/.gitignore and android/.gitignore.
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDEs (Android Studio's .idea is also ignored in android/)
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Delivery archives
+*.zip
