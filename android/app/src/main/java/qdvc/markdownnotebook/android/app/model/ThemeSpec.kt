@@ -28,12 +28,6 @@ package qdvc.markdownnotebook.android.app.model
  * }
  * ```
  * Every colour is an "#RRGGBB" (or "#AARRGGBB") hex string.
- *
- * Two optional keys give the top and bottom bars a colour of their own, for a
- * bold theme such as Amber: "bar" is the bars' background (and the status bar's,
- * which takes dark or light icons to suit it) and "onBar" their titles, icons and
- * the bottom bar's selection pill. Leave both out and the bars use "surface" and
- * "onBackground", with "primary" for highlights, as before.
  */
 data class ThemeSpec(
     val id: String,
@@ -54,6 +48,4 @@ data class ThemeColors(
     val secondary: String,
     val onSecondary: String,
     val error: String,
-    val bar: String? = null,
-    val onBar: String? = null,
 )

@@ -89,8 +89,6 @@ object ThemeRepository {
                     secondary = colors.getString("secondary"),
                     onSecondary = colors.getString("onSecondary"),
                     error = colors.getString("error"),
-                    bar = colors.optString("bar").takeIf { it.isNotEmpty() },
-                    onBar = colors.optString("onBar").takeIf { it.isNotEmpty() },
                 ),
             )
         } catch (e: Exception) {
@@ -119,40 +117,20 @@ object ThemeRepository {
     }
 
     /**
-     * The bars' colours. A theme with its own "bar" and "onBar" gets bars in
-     * those colours, with onBar for every icon and label and the bottom bar's
-     * selection pill. Any other theme keeps the original look: surface bars,
-     * primary highlights. [scheme] is the theme's [colorScheme], or Material's
-     * when no theme loaded.
+     * The bars' colours: surface bars, with primary for action icons and the
+     * bottom bar's selected tab. [scheme] is the theme's [colorScheme], or
+     * Material's when no theme loaded.
      */
-    fun barColors(spec: ThemeSpec?, scheme: ColorScheme): BarColors {
-        val bar = spec?.colors?.bar
-        val onBar = spec?.colors?.onBar
-        if (bar != null && onBar != null) {
-            val container = hex(bar)
-            val content = hex(onBar)
-            return BarColors(
-                container = container,
-                content = content,
-                action = content,
-                indicator = content,
-                onIndicator = container,
-                selectedLabel = content,
-                unselected = content,
-                disabled = content.copy(alpha = 0.4f),
-            )
-        }
-        return BarColors(
-            container = scheme.surface,
-            content = scheme.onSurface,
-            action = scheme.primary,
-            indicator = scheme.primary,
-            onIndicator = scheme.onPrimary,
-            selectedLabel = scheme.primary,
-            unselected = scheme.onSurfaceVariant,
-            disabled = scheme.outline,
-        )
-    }
+    fun barColors(scheme: ColorScheme): BarColors = BarColors(
+        container = scheme.surface,
+        content = scheme.onSurface,
+        action = scheme.primary,
+        indicator = scheme.primary,
+        onIndicator = scheme.onPrimary,
+        selectedLabel = scheme.primary,
+        unselected = scheme.onSurfaceVariant,
+        disabled = scheme.outline,
+    )
 
     /** Parses "#RRGGBB" or "#AARRGGBB" into a Compose [Color]. */
     private fun hex(value: String): Color {

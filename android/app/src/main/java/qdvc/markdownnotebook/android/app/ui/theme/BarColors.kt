@@ -10,9 +10,9 @@ import androidx.compose.ui.graphics.luminance
 
 /**
  * Colours for the app's top bars, bottom bar and system bars, worked out from
- * the theme by ThemeRepository.barColors(). Read them through [LocalBarColors]
- * rather than from MaterialTheme.colorScheme, so a theme can give the bars a
- * colour of its own (Amber's orange) without changing the page colours.
+ * the theme by ThemeRepository.barColors(). Every bar reads them through
+ * [LocalBarColors], so the bars' look is decided in one place rather than
+ * repeated on each screen.
  */
 data class BarColors(
     /** The bars' background. */

@@ -16,8 +16,8 @@ away in the app.
 - **View & Edit** — read-only and editable views of a note, each with its own
   font and text size. Markdown is syntax-highlighted, never resized.
 - **Jump** — quickly switch between all your open notes.
-- **Themes & fonts** — light/dark colour themes: Amber by default, with bold
-  orange bars to match the app icon, plus Regular, Everforest, Rose Pine and an
+- **Themes & fonts** — light/dark colour themes: Amber by default, with
+  amber accents to match the app icon, plus Regular, Everforest, Rose Pine and an
   OLED pure-black. Also device fonts and custom font files.
 
 ## Requirements

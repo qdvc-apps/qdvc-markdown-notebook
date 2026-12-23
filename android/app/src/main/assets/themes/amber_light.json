@@ -13,8 +13,6 @@
     "onPrimary": "#FFFFFF",
     "secondary": "#9A5B00",
     "onSecondary": "#FFFFFF",
-    "error": "#C62828",
-    "bar": "#F28A30",
-    "onBar": "#2A1205"
+    "error": "#C62828"
   }
 }

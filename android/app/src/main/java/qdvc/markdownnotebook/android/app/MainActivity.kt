@@ -116,9 +116,7 @@ class MainActivity : ComponentActivity() {
  * app bars, and the navigation bar (back / home / menu) is coloured to match
  * the app's bottom navigation bar — both use the bar colour, so the system
  * bars blend into the app's own bars. Icons are dark or light to suit that
- * colour rather than to light or dark mode (Amber's bright orange light-mode
- * bar takes dark icons, its deep orange dark-mode bar light ones), so the bars
- * never render as plain black.
+ * colour's luminance, so the bars never render as plain black.
  */
 @Composable
 private fun SystemBars() {

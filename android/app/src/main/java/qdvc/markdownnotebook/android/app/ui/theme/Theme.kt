@@ -45,7 +45,7 @@ fun MarkdownNotesTheme(
         typography = AppTypography,
     ) {
         CompositionLocalProvider(
-            LocalBarColors provides ThemeRepository.barColors(spec, colors),
+            LocalBarColors provides ThemeRepository.barColors(colors),
             content = content,
         )
     }
