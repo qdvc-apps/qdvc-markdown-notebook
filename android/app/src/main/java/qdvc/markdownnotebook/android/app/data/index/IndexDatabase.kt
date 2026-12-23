@@ -29,7 +29,7 @@ abstract class IndexDatabase : RoomDatabase() {
                     IndexDatabase::class.java,
                     "note_index.db",
                 )
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }
             }

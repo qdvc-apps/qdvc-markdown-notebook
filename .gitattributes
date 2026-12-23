@@ -1,0 +1,9 @@
+# Shell scripts must keep Unix line endings, or bash fails with "\r: command not found".
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+
+# Binary files: never touch line endings or try to diff them.
+*.jar binary
+*.png binary
+*.svg text

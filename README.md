@@ -38,14 +38,15 @@ scripts/build-app.sh --install                       # install to ~/.local with 
 python3 -m unittest discover -s tests -t .           # run the tests
 ```
 
-Android, from the `android/` folder (needs JDK 17 and the Android SDK; details in [`android/README.md`](android/README.md)):
+Android, from the `android/` folder (needs a JDK 17 or newer and the Android SDK; details in [`android/README.md`](android/README.md)):
 
 ```bash
 cd android
-./gradlew assembleDebug    # APK lands in app/build/outputs/apk/debug/
+scripts/build-app.sh                                            # build the personal APK
+scripts/build-app.sh --install --java-home ~/android-studio/jbr # install on your phone over Wi-Fi
 ```
 
-Or open `android/` (not the repository root) as a project in Android Studio.
+By default the script builds the non-debuggable `personal` build, because a debug build runs interpreted on GrapheneOS; add `--debug` for the debuggable one. Or open `android/` (not the repository root) as a project in Android Studio Rabbit 2 (2026.2.2) or newer. The Android toolchain is Gradle 9.9.4, AGP 9.5.3 and Kotlin 2.4.21, the same as the other QDVC Android apps.
 
 ## Documentation
 

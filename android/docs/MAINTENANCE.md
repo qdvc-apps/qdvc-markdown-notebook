@@ -19,7 +19,9 @@ access to real device folders through the Storage Access Framework (SAF); the
 app never copies notes — edits write straight back to the original files.
 
 - **Language / UI:** Kotlin, Jetpack Compose, Material 3
-- **Min SDK:** 26 (Android 8.0) · **compile / target SDK:** 34 · **JDK:** 17
+- **Min SDK:** 26 (Android 8.0) · **compile / target SDK:** 34 · **JDK:** 17 or newer
+- **Toolchain:** Gradle 9.9.4, AGP 9.5.3 (built-in Kotlin), Kotlin 2.4.21,
+  KSP 2.3.14, Room 2.8.5; shared with the other QDVC Android apps
 - **Package / namespace:** `qdvc.markdownnotebook.android.app`
 - **Persistence:** DataStore (preferences) for settings; Room (SQLite + FTS4)
   for the search index; SAF for the notes themselves.
@@ -28,15 +30,31 @@ app never copies notes — edits write straight back to the original files.
 
 ## Build and verify
 
-Open in Android Studio (Koala / 2024.1+) and Run, or:
+Open in Android Studio (Rabbit 2 / 2026.2.2+) and Run, or:
 
 ```bash
-./gradlew assembleDebug     # debug APK -> app/build/outputs/apk/debug/
+scripts/build-app.sh        # personal APK -> app/build/outputs/apk/personal/
+scripts/build-app.sh --install --java-home ~/android-studio/jbr   # and put it on your phone
+./gradlew assembleDebug     # debuggable APK -> app/build/outputs/apk/debug/
 ./gradlew lint              # Android lint
 ```
 
+There are three build types. `debug` is debuggable, for the debugger and Layout
+Inspector. `release` is unsigned. `personal` is what `scripts/build-app.sh`
+installs by default: the release code, not debuggable and not shrunk, signed
+with the computer's automatic debug key. It exists because GrapheneOS has no
+JIT and the runtime gives debuggable apps no ahead-of-time code, so a debug
+build runs interpreted there; don't judge speed from a debug build on such a
+phone. See `README.md` for the details and the Cursed Knowledge link.
+
+AGP 9 compiles Kotlin itself, so there is no `org.jetbrains.kotlin.android`
+plugin, `kotlinOptions` or `composeOptions` block; Kotlin's `jvmTarget` follows
+`targetCompatibility`, and declaring the Compose compiler plugin in the root
+`build.gradle.kts` pins the Kotlin version.
+
 The build uses the Kotlin Symbol Processing (KSP) plugin for Room's code
-generation. If you change any Room `@Entity`, `@Dao`, or the `@Database`, the
+generation. Since Room 2.7 that generated code is Kotlin rather than Java, and
+`room-ktx` has been folded into `room-runtime`. If you change any Room `@Entity`, `@Dao`, or the `@Database`, the
 generated code is refreshed on the next build; a stale build can be cleared with
 `./gradlew clean`.
 
@@ -329,7 +347,7 @@ same handler that drives its toolbar arrow rather than adding an independent
   `highlightQuery` / `SearchResultRow` helpers in `BrowseScreen.kt` for display.
 - **Change the index schema** — edit the entities/DAO, bump the `@Database`
   version. The database is a disposable cache and uses
-  `fallbackToDestructiveMigration()`, so a version bump simply rebuilds it from a
+  `fallbackToDestructiveMigration(dropAllTables = true)`, so a version bump simply rebuilds it from a
   scan; you generally do **not** need to write a `Migration`.
 - **Add a persisted setting** — add a key + flow + setter in
   `SettingsRepository`, expose it as a `StateFlow` in `AppViewModel`, and read it

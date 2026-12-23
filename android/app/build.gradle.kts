@@ -1,6 +1,6 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
 }
 
@@ -24,19 +24,31 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // What scripts/build-app.sh installs by default. Release code, not
+        // debuggable, so GrapheneOS compiles it ahead of time. A debuggable build
+        // gets no ahead-of-time code, and GrapheneOS has no JIT, so a debug build
+        // runs interpreted there (Cursed Knowledge: "On GrapheneOS, debug builds
+        // run interpreted"). Signed with this computer's automatic debug key, so it
+        // installs over a debug build and keeps the app's data. For your own
+        // phones only.
+        create("personal") {
+            initWith(getByName("release"))
+            // Not shrunk: only being non-debuggable matters here, and R8 brings its
+            // own risks (keep rules, unreadable crash logs).
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    // No kotlinOptions block: it belonged to the kotlin-android plugin, which
+    // AGP 9 replaces. Kotlin's jvmTarget now follows targetCompatibility (17).
     buildFeatures {
         compose = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
     }
     packaging {
         resources {
@@ -63,9 +75,11 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.documentfile:documentfile:1.0.1")
 
-    val roomVersion = "2.6.1"
+    // Room 2.7 is the first Room with KSP2 support, which KSP 2.3.x runs. From 2.7,
+    // room-ktx is an empty artifact merged into room-runtime, and Room's KSP
+    // processor generates Kotlin rather than Java by default.
+    val roomVersion = "2.8.5"
     implementation("androidx.room:room-runtime:$roomVersion")
-    implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
